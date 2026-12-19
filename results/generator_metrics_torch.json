@@ -1,0 +1,8 @@
+{
+  "backend": "torch",
+  "n_contexts": 300,
+  "bleu4": 43.60034429040505,
+  "rougeL": 68.59344357011284,
+  "bertscore_f1": 91.70734882354736,
+  "bertscore_model": "distilbert-base-uncased"
+}

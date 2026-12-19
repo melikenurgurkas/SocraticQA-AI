@@ -1,0 +1,49 @@
+# SocraticQA-AI varsayılan yapılandırma
+seed: 42
+
+paths:
+  data_raw: data/raw
+  data_processed: data/processed
+  models: models        # SOCRATIC_MODELS_DIR ortam değişkeni ile değiştirilebilir
+  results: results
+
+data:
+  split: [0.8, 0.1, 0.1]          # train / val / test (grup bazlı, sınıf dengeli)
+  max_questions_per_topic: 8      # ClariQ: konu başına en fazla soru
+  resolved_augmentation: true     # "netleşmiş bağlam" örnekleri (etiket 0) üret
+  resolved_ratio: 0.5             # muğlak grupların bu oranı için bir örnek
+
+detector:
+  base_model: microsoft/deberta-v3-small
+  max_length: 128
+  epochs: 4
+  batch_size: 32
+  lr: 3.0e-5
+  min_recall: 0.85                # PRD hedefi: muğlak sınıf recall >= %85
+  save_steps: 200                 # PRD: her 200 adımda checkpoint
+
+generator:
+  base_model: google/flan-t5-base
+  max_source_length: 128
+  max_target_length: 48
+  epochs: 5
+  batch_size: 16
+  lr: 3.0e-4
+  save_steps: 200
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    target_modules: [q, k, v, o]
+
+synth:
+  backend: auto                   # auto | llama_cpp | transformers | mock
+  gguf_repo: HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF
+  gguf_file: smollm2-1.7b-instruct-q4_k_m.gguf
+  hf_model: HuggingFaceTB/SmolLM2-1.7B-Instruct
+  n_ctx: 2048
+  max_new_tokens: 160
+  threads: 4
+
+dialog:
+  max_clarify_rounds: 2           # PRD risk önlemi: en fazla 2 tur soru

@@ -1,0 +1,6 @@
+# ONNX / INT8 dışa aktarma (PRD Hafta 7). optimum-onnx şu an transformers<4.58 ister,
+# bu yüzden transformers 5.x kullanılan venv'e KURMAYIN. Colab not defterinde ya da ayrı bir venv'de kullanın.
+transformers>=4.46,<4.58
+optimum[onnxruntime]>=1.20
+onnx
+onnxruntime

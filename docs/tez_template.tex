@@ -1,0 +1,421 @@
+% SocraticQA-AI bitirme raporu — docs/build_report.py tarafından doldurulur (@@...@@ alanları)
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{turkish}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}[Scale=0.88]
+\usepackage[left=3.5cm,right=2.5cm,top=3cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx,booktabs,longtable,array,multirow,float,caption,xcolor,enumitem,tocloft,fancyhdr,titlesec,listings,tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=3em
+\setlength{\parindent}{1cm}\setlength{\parskip}{0pt}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\contentsname}{İÇİNDEKİLER}
+\renewcommand{\listfigurename}{ŞEKİLLER LİSTESİ}
+\renewcommand{\listtablename}{ÇİZELGELER LİSTESİ}
+\renewcommand{\bibname}{KAYNAKLAR}
+\renewcommand{\figurename}{Şekil}
+\renewcommand{\tablename}{Çizelge}
+\renewcommand{\appendixname}{EK}
+\titleformat{\chapter}[block]{\normalfont\bfseries\Large\centering}{\thechapter.}{0.5em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries\normalsize}{\thesubsection}{0.6em}{}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true,
+  literate={ı}{{\i}}1 {ş}{{\c{s}}}1 {ğ}{{\u{g}}}1 {ü}{{\"u}}1 {ö}{{\"o}}1 {ç}{{\c{c}}}1 {İ}{{\.I}}1 {Ş}{{\c{S}}}1 {Ğ}{{\u{G}}}1}
+\newcommand{\kisa}[2]{\textbf{#1} & #2 \\}
+\newcommand{\dash}{\textemdash}
+\pagestyle{plain}
+
+\begin{document}
+\addto\captionsturkish{\renewcommand{\listfigurename}{ŞEKİLLER LİSTESİ}\renewcommand{\listtablename}{ÇİZELGELER LİSTESİ}\renewcommand{\figurename}{Şekil}\renewcommand{\tablename}{Çizelge}\renewcommand{\contentsname}{İÇİNDEKİLER}\renewcommand{\bibname}{KAYNAKLAR}}
+\selectlanguage{turkish}
+\pagenumbering{gobble}
+
+% ------------------------------------------------------------------ KAPAK
+\begin{titlepage}
+\centering
+{\large\bfseries T.C.\\ AFYON KOCATEPE ÜNİVERSİTESİ\\ MÜHENDİSLİK FAKÜLTESİ\\ BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ\par}
+\vspace{1.2cm}
+{\large DERİN ÖĞRENME DERSİ\\ BİTİRME PROJESİ RAPORU\par}
+\vspace{2.2cm}
+{\Large\bfseries SOCRATICQA-AI:\\[4pt] BELİRSİZLİK DUYARLI VE HALÜSİNASYON ÖNLEYİCİ\\[4pt] SOKRATİK DİYALOG AJANI\par}
+\vspace{2.5cm}
+{\large\bfseries @@NAME@@\par}
+{\normalsize Öğrenci No: @@NO@@\par}
+\vspace{1.2cm}
+{\normalsize Danışman / Ders Sorumlusu\\ \textbf{@@ADVISOR@@}\par}
+\vfill
+{\large AFYONKARAHİSAR\\ @@DATE@@\par}
+\end{titlepage}
+
+\begin{center}
+\vspace*{3cm}
+{\bfseries BEYAN}\\[1cm]
+\end{center}
+\noindent Bu raporda sunulan tüm bilgi ve sonuçların akademik kurallara ve etik davranış ilkelerine uygun olarak elde edildiğini; çalışmada kullanılan veri kümeleri, modeller ve yazılım kütüphaneleri ile başkalarının çalışmalarına yapılan atıfların kaynaklarda belirtildiğini beyan ederim. Raporda yer alan tüm deneysel ölçümler, kaynak kodla birlikte paylaşılan betiklerin çalıştırılmasıyla elde edilmiştir.
+
+\vspace{2cm}
+\hfill\begin{minipage}{6cm}\centering @@NAME@@\\ @@DATE@@\end{minipage}
+\newpage
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+% ------------------------------------------------------------------ ÖZET
+\chapter*{ÖZET}
+\addcontentsline{toc}{chapter}{ÖZET}
+\noindent\textbf{SOCRATICQA-AI: BELİRSİZLİK DUYARLI VE HALÜSİNASYON ÖNLEYİCİ SOKRATİK DİYALOG AJANI}\\[6pt]
+\noindent @@NAME@@\\
+Afyon Kocatepe Üniversitesi, Bilgisayar Mühendisliği Bölümü, Derin Öğrenme Dersi Bitirme Projesi, @@DATE@@\\
+Danışman: @@ADVISOR@@\\[8pt]
+Büyük dil modelleri, kullanıcı sorusu çok anlamlılık ya da eksik bağlam içerdiğinde çoğu zaman soruyu netleştirmek yerine varsayımlar üzerinden yanıt üretir; bu davranış yanlış ama kendinden emin yanıtlara (halüsinasyona) yol açar. Bu çalışmada, belirsizliği üretimden ayıran iki kademeli ve modüler bir diyalog sistemi olan SocraticQA-AI geliştirilmiştir. Birinci aşamada DeBERTa-v3-small tabanlı bir ikili sınıflandırıcı sorunun tek bir yanıta sahip olup olmadığını belirler. Soru muğlaksa ikinci aşamada, LoRA ile ince ayarlanmış FLAN-T5-base modeli netleştirme sorusu üretir. Bağlam tamamlandığında üçüncü aşamada CPU üzerinde çalışan küçük bir dil modeli (SmolLM2-1.7B, 4 bit) nihai yanıtı sentezler. Bir oturum yöneticisi en fazla iki netleştirme turuna izin verir; bu sınırdan sonra sistem en olası iki yorumu sıralayarak yanıt verir. Eğitim için AmbigQA ve ClariQ veri kümeleri soru/konu grubu bazında sınıf dengeli olarak \%80/\%10/\%10 biçiminde bölünmüştür.
+@@OZET_SONUC@@
+Sistem FastAPI ile REST servisi olarak, Streamlit ile görsel arayüz (belirsizlik skoru ve dikkat haritası) olarak sunulmuş ve tüm kaynak kod açık biçimde paylaşılmıştır.\\[6pt]
+\textbf{Anahtar Kelimeler:} belirsizlik tespiti, netleştirme sorusu üretimi, halüsinasyon, DeBERTa, FLAN-T5, LoRA, AmbigQA, ClariQ, açıklanabilir yapay zekâ
+\newpage
+
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\noindent\textbf{SOCRATICQA-AI: AN AMBIGUITY-AWARE, HALLUCINATION-PREVENTING SOCRATIC DIALOGUE AGENT}\\[6pt]
+\begin{otherlanguage}{english}
+\noindent Large language models tend to answer ambiguous or under-specified questions by committing to an assumed interpretation, which leads to confident but wrong answers (hallucination). This project presents SocraticQA-AI, a modular two-stage dialogue system that separates the decision to ask from the act of answering. A DeBERTa-v3-small classifier first decides whether a question has a single answer. If the question is ambiguous, a FLAN-T5-base model fine-tuned with LoRA generates a clarifying question. Once the context is complete, a small CPU-friendly language model (4-bit SmolLM2-1.7B) synthesises the final answer. A session manager allows at most two clarification rounds, after which the system answers under the two most likely readings. The AmbigQA and ClariQ datasets are split 80/10/10 at the question/topic-group level with class stratification.
+@@ABSTRACT_RESULT@@
+The system is exposed as a FastAPI service and a Streamlit interface that visualises the ambiguity score and attention weights, and all source code is publicly available.\\[6pt]
+\textbf{Keywords:} ambiguity detection, clarifying question generation, hallucination, DeBERTa, FLAN-T5, LoRA, AmbigQA, ClariQ, explainable AI
+\end{otherlanguage}
+\newpage
+
+\renewcommand{\cfttoctitlefont}{\hfill\bfseries\Large}\renewcommand{\cftaftertoctitle}{\hfill}\renewcommand{\cftloftitlefont}{\hfill\bfseries\Large}\renewcommand{\cftafterloftitle}{\hfill}\renewcommand{\cftlottitlefont}{\hfill\bfseries\Large}\renewcommand{\cftafterlottitle}{\hfill}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+\chapter*{SİMGELER VE KISALTMALAR}
+\addcontentsline{toc}{chapter}{SİMGELER VE KISALTMALAR}
+\begin{longtable}{@{}p{3.6cm}p{10cm}@{}}
+\kisa{BLEU-4}{Bilingual Evaluation Understudy (4-gram)}
+\kisa{BERTScore}{BERT gömmelerine dayalı anlamsal benzerlik ölçütü}
+\kisa{CPU / GPU}{Merkezî / grafik işlem birimi}
+\kisa{FN, FP, TN, TP}{Yanlış negatif, yanlış pozitif, doğru negatif, doğru pozitif}
+\kisa{GGUF}{llama.cpp tarafından kullanılan nicemlenmiş model dosya biçimi}
+\kisa{INT8}{8 bit tamsayı nicemleme}
+\kisa{LLM}{Büyük dil modeli (Large Language Model)}
+\kisa{LoRA}{Low-Rank Adaptation, düşük ranklı uyarlama}
+\kisa{MPS}{Metal Performance Shaders (Apple GPU arka ucu)}
+\kisa{ONNX}{Open Neural Network Exchange}
+\kisa{PEFT}{Parameter-Efficient Fine-Tuning}
+\kisa{PRD}{Product Requirements Document (Ürün Gereksinim Dokümanı)}
+\kisa{ROUGE-L}{En uzun ortak altdizi tabanlı özet/üretim ölçütü}
+\kisa{Recall (R)}{Duyarlılık (yakalama oranı): TP/(TP+FN)}
+\kisa{Precision (P)}{Kesinlik: TP/(TP+FP)}
+\end{longtable}
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ================================================================== 1
+\chapter{GİRİŞ}
+\section{Problem Tanımı ve Motivasyon}
+Günümüzün dil modelleri, kullanıcının sorusundaki eksik bağlamı ya da çok anlamlılığı çoğu zaman fark etmeden, olası yorumlardan birini sessizce seçerek yanıt üretir. “Jaguar ne kadar hızlı?” sorusu bunun tipik örneğidir: soru hayvanı da otomobil markasını da kastedebilir, ancak genel amaçlı bir sohbet modeli kullanıcıya ne kastettiğini sormak yerine rastgele birini seçip bilgi üretir. Bu davranış, üretilen metnin akıcı ve kendinden emin görünmesi nedeniyle kullanıcı tarafından fark edilmesi zor bir hata biçimidir ve literatürde halüsinasyon sorununun önemli bir kaynağı olarak ele alınmaktadır \cite{ji2023}.
+
+Bu çalışmanın ele aldığı üç somut sorun şunlardır:
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Erken çıkarsama:} Yetersiz bilgiyle gelen sorularda sistem netleştirme yerine varsayımla yanıt üretir.
+\item \textbf{Donanım bariyeri:} Güncel çözümlerin çoğu 7 milyar ve üzeri parametreli modellere ve pahalı sunucu GPU'larına bağımlıdır; yerel ve gömülü sistemlerde çalıştırılamaz.
+\item \textbf{Denetlenemez üretim:} Tek aşamalı diyalog modellerinde karar mekanizması ile üretim mekanizması iç içe geçtiğinden, modelin neden yanlış yanıt verdiği izlenemez.
+\end{itemize}
+
+\section{Amaç ve Katkılar}
+Çalışmanın amacı, açık alanda (tarih, bilim, gündelik yaşam, yazılım vb.) sorulan sorulardaki belirsizliği ayrı bir model ile tespit eden, gerektiğinde hedefe yönelik netleştirme soruları soran ve yalnızca bağlam tamamlandığında yanıt üreten, standart bir dizüstü bilgisayar işlemcisinde çalışabilen bir diyalog sistemi geliştirmektir. Çalışmanın katkıları şöyle özetlenebilir:
+\begin{enumerate}[leftmargin=1.2cm]
+\item Karar (soru sor / yanıtla) ile üretim aşamalarını ayıran, her bileşeni ayrı ayrı değerlendirilebilen üç aşamalı modüler bir mimari.
+\item AmbigQA \cite{min2020} ve ClariQ \cite{aliannejadi2020} veri kümelerini birleştiren, soru/konu grubu bazında sızıntısız ve sınıf dengeli bölen bir veri hattı.
+\item Dedektörün diyalog sonrası bağlamı da değerlendirebilmesi için “netleşmiş bağlam” artırımı ve doğrulama kümesinde \%85 duyarlılık (recall) koşulunu sağlayan eşik ayarı.
+\item Sonsuz netleştirme döngüsünü önleyen iki turluk sert kesme ve kesme sonrası iki senaryolu yanıt stratejisi.
+\item Dedektörün dikkat ağırlıklarını kelime düzeyinde gösteren bir açıklanabilirlik arayüzü ve REST servisi.
+\item Tüm deneylerin tekrarlanabilir betikler ve açık kaynak kodla paylaşılması.
+\end{enumerate}
+
+\section{Kapsam ve Varsayımlar}
+Sistem İngilizce soru-cevap için tasarlanmıştır; kullanılan taban modeller (DeBERTa-v3-small, FLAN-T5-base, SmolLM2) ve veri kümeleri İngilizcedir. Kullanıcı arayüzü Türkçedir. Sistem olgusal (factoid) açık alan sorularına odaklanır; çok turlu uzun sohbetler, çok dilli girdi ve gerçek zamanlı bilgi erişimi (retrieval) kapsam dışındadır. Nihai yanıtların doğruluğu, kullanılan küçük dil modelinin parametrik bilgisiyle sınırlıdır.
+
+\section{Raporun Düzeni}
+Bölüm 2'de ilgili çalışmalar ve kuramsal temeller, Bölüm 3'te sistem mimarisi, veri ve yöntem, Bölüm 4'te deneysel bulgular, Bölüm 5'te tartışma ve sınırlılıklar, Bölüm 6'da sonuç ve öneriler sunulmaktadır. Ekler, servis arayüzünü ve tekrarlanabilirlik adımlarını içerir.
+
+% ================================================================== 2
+\chapter{KURAMSAL TEMELLER VE İLGİLİ ÇALIŞMALAR}
+\section{Belirsizlik ve Netleştirme Soruları}
+Bilgi erişimi ve diyalog sistemlerinde, belirsiz kullanıcı isteklerinde netleştirme sorusu sorulması uzun süredir çalışılan bir konudur. Rao ve Daumé \cite{rao2018}, bir netleştirme sorusunun değerini yanıtın beklenen faydası üzerinden modelleyen bir sıralama yaklaşımı önermiştir. Aliannejadi ve ark. \cite{aliannejadi2019} açık alan bilgi arama diyaloglarında netleştirme sorularını inceleyen Qulac veri kümesini oluşturmuş, Zamani ve ark. \cite{zamani2020} sorgu yönlerinden netleştirme sorusu üretmeyi önermiştir. Xu ve ark. \cite{xu2019} bilgi tabanlı soru yanıtlamada netleştirme sorusu sorma görevini CLAQUA veri kümesiyle ele almıştır.
+
+ClariQ \cite{aliannejadi2020}, ConvAI3 yarışması kapsamında hazırlanmış olup her başlangıç isteği için 1 (net) ile 4 (tamamen muğlak) arasında bir “netleştirme ihtiyacı” etiketi, aday netleştirme soruları ve kullanıcı yanıtlarını içerir. AmbigQA \cite{min2020} ise Natural Questions \cite{kwiatkowski2019} soruları üzerine kurulu olup bir sorunun birden çok geçerli yoruma sahip olup olmadığını ve her yorum için ayrıştırılmış soru--yanıt çiftlerini işaretler. Bu iki veri kümesi birbirini tamamlar: ClariQ insan yazımı netleştirme soruları, AmbigQA ise büyük ölçekli net/muğlak etiketleri sağlar.
+
+\section{Transformer ve Kodlayıcı Modeller}
+Transformer mimarisi \cite{vaswani2017}, öz-dikkat mekanizmasıyla dizi modellemede baskın yaklaşım hâline gelmiştir. Kodlayıcı tabanlı sınıflandırıcılar arasında DeBERTa \cite{he2021deberta}, içerik ve konum bilgisini ayrı vektörlerle temsil eden “ayrıştırılmış dikkat” kullanır; DeBERTaV3 \cite{he2021debertav3}, ELECTRA tarzı değiştirilmiş-belirteç tespiti ön eğitimi ve gradyan-ayrıştırılmış gömme paylaşımı ile bu mimariyi geliştirir. DeBERTa-v3-small modeli, model kartına göre yaklaşık 44 milyon gövde (backbone) parametresine ek olarak, 128 bin belirteçlik sözlüğü nedeniyle yaklaşık 98 milyon gömme parametresi taşır; bu nedenle toplam parametre sayısı ve disk boyutu gövde parametre sayısından belirgin biçimde büyüktür.
+
+\section{Sıralı-Dizi (Seq2Seq) Modeller ve FLAN-T5}
+T5 \cite{raffel2020} tüm doğal dil işleme görevlerini metinden metne dönüşüm olarak ele alan bir kodlayıcı--çözücü modelidir. FLAN-T5 \cite{chung2022}, T5 modelinin çok sayıda görevle yönerge ince ayarına tabi tutulmuş hâlidir ve düşük veriyle yeni görevlere uyum sağlamada başarılıdır. Bu çalışmada \texttt{google/flan-t5-base} (yaklaşık 248 milyon parametre) netleştirme sorusu üretimi için kullanılmıştır.
+
+\section{Parametre Verimli İnce Ayar: LoRA}
+LoRA \cite{hu2022}, önceden eğitilmiş ağırlık matrislerini dondurup her hedef matris için düşük ranklı iki küçük matrisin ($W + \frac{\alpha}{r}BA$) eğitilmesini sağlar. Böylece eğitilen parametre sayısı tüm modelin yüzde birkaçına iner, Google Colab T4 gibi sınırlı donanımda kısa sürede eğitim mümkün olur ve eğitim sonunda adaptör ana modele birleştirilebilir (merge) ve çıkarım maliyetine ek yük getirmez.
+
+\section{Küçük Dil Modelleri, Nicemleme ve CPU Çıkarımı}
+SmolLM2 \cite{allal2025}, 135 milyon ile 1,7 milyar parametre arasında boyutlarda yayımlanmış küçük dil modeli ailesidir. Nicemleme, ağırlıkların daha düşük bit genişliğinde saklanmasıyla bellek ve gecikmeyi azaltır \cite{jacob2018}. llama.cpp \cite{gerganov2023} GGUF biçimindeki nicemlenmiş modelleri CPU üzerinde çalıştırır; ONNX Runtime ise ONNX biçimindeki modeller için INT8 dinamik nicemleme ve CPU optimizasyonu sunar. Bu çalışmada nihai yanıt üretimi için 4 bit (Q4\_K\_M) nicemlenmiş SmolLM2-1.7B-Instruct, dedektör ve soru üretici için ise INT8 ONNX dışa aktarımı hedeflenmiştir.
+
+\section{Halüsinasyon}
+Doğal dil üretiminde halüsinasyon, üretilen metnin girdiyle ya da gerçekle uyumsuz olması olarak tanımlanır \cite{ji2023}. Eksik bağlamlı sorularda halüsinasyon riski artar, çünkü model eksik bilgiyi kendi önsel dağılımından doldurur. SocraticQA-AI bu riski, eksik bilgi durumunda yanıt üretmeyi bilinçli olarak reddedip netleştirme sorarak azaltmayı hedefler; ancak sistem yanıt üretmeye karar verdiğinde sentezleyicinin kendi hataları bu yaklaşımla ortadan kalkmaz (bkz. Bölüm 5).
+
+\section{Dikkat Ağırlıkları ve Açıklanabilirlik}
+Dikkat ağırlıklarının model kararının açıklaması olarak kullanılabilirliği tartışmalıdır: Jain ve Wallace \cite{jain2019} dikkatin her zaman güvenilir bir açıklama sunmadığını, Wiegreffe ve Pinter \cite{wiegreffe2019} ise bu iddianın tanıma bağlı olduğunu ve dikkatin makul bir açıklama sağlayabileceğini savunmuştur. Bu çalışmada dikkat haritası, kesin bir nedensellik kanıtı olarak değil, kullanıcıya modelin hangi kelimelere baktığını gösteren sezgisel bir gösterge olarak sunulmuştur.
+
+\section{Değerlendirme Ölçütleri}
+Sınıflandırma için kesinlik (precision), duyarlılık (recall), F1 ve karışıklık matrisi kullanılmıştır. Muğlak sınıf pozitif sınıf olarak alındığından yanlış pozitifler “gereksiz soru sorma”, yanlış negatifler ise “muğlak soruyu kaçırıp yanıtlama” anlamına gelir. Üretim kalitesi için BLEU-4 \cite{papineni2002}, ROUGE-L \cite{lin2004} ve BERTScore \cite{zhang2020} kullanılmıştır. Netleştirme sorusu için tek bir doğru ifade bulunmadığından değerlendirme, aynı başlangıç sorusuna ait tüm referans soruları birlikte kullanan çoklu referans düzeninde yapılmıştır.
+
+% ================================================================== 3
+\chapter{MATERYAL VE YÖNTEM}
+\section{Sistem Mimarisi}
+SocraticQA-AI, ardışık çalışan üç modelden ve bir oturum bağlam yöneticisinden oluşur (Şekil~\ref{fig:arch}). Kullanıcı sorusu önce dedektöre gider. Dedektör sorunun tek bir yanıtı olduğunu düşünürse soru doğrudan sentezleyiciye iletilir. Muğlak bulunursa soru üretici bir netleştirme sorusu üretir, kullanıcı yanıtı oturum geçmişine eklenir ve dedektör bu zenginleştirilmiş bağlamı yeniden değerlendirir. Döngü, bağlam yeterli hâle gelene ya da iki tur dolana kadar sürer.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw,rounded corners,align=center,minimum width=2.6cm,minimum height=1.0cm,font=\footnotesize},
+  dec/.style={draw,diamond,aspect=2,align=center,inner sep=1pt,font=\footnotesize}]
+\node[box] (q) at (0,0) {Kullanıcı\\sorusu};
+\node[box,fill=blue!8] (det) at (3.3,0) {\textbf{1. Aşama}\\DeBERTa-v3-small\\dedektör};
+\node[dec] (d) at (6.5,0) {$p\geq\tau$?};
+\node[box,fill=green!10] (syn) at (10.0,0) {\textbf{3. Aşama}\\SmolLM2-1.7B (Q4)\\nihai yanıt};
+\node[box,fill=orange!12] (gen) at (6.5,-2.2) {\textbf{2. Aşama}\\FLAN-T5-base + LoRA\\netleştirme sorusu};
+\node[box] (ses) at (3.3,-2.2) {Oturum\\yöneticisi\\(tur $\leq 2$)};
+\draw[->] (q)--(det); \draw[->] (det)--(d);
+\draw[->] (d)--node[above,font=\scriptsize]{net}(syn);
+\draw[->] (d)--node[right,font=\scriptsize]{muğlak}(gen);
+\draw[->] (gen)--node[above,font=\scriptsize]{yanıt}(ses);
+\draw[->] (ses)--(det);
+\end{tikzpicture}
+\caption{SocraticQA-AI iki kademeli mimarisi. $\tau$: doğrulama kümesinde ayarlanan karar eşiği.}\label{fig:arch}
+\end{figure}
+
+Karar ve üretimin ayrılması üç yarar sağlar: (i) her bileşen kendi ölçütüyle bağımsız değerlendirilebilir, (ii) “neden yanıt vermedi” sorusu dedektör skoruyla izlenebilir, (iii) küçük ve hızlı bir dedektör her sorguda çalıştırılırken pahalı üretim yalnızca gerektiğinde tetiklenir.
+
+\begin{table}[H]
+\centering\small
+\caption{Bileşenler ve çalışma ortamları (PRD'ye göre).}\label{tab:comp}
+\begin{tabular}{@{}p{2.9cm}p{3.6cm}p{2.9cm}p{3cm}@{}}
+\toprule
+Bileşen & Taban model & Eğitim & Çıkarım \\
+\midrule
+Belirsizlik dedektörü & deberta-v3-small & Colab T4 / Apple MPS & CPU, ONNX INT8 \\
+Soru üretici & flan-t5-base (LoRA) & Colab T4 / Apple MPS & CPU, ONNX INT8 \\
+Yanıt sentezleyici & SmolLM2-1.7B-Instruct & hazır ağırlıklar & CPU, llama.cpp Q4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Veri Kümeleri ve Ön İşleme}
+\subsection{Kaynaklar}
+\textbf{AmbigQA (light)} \cite{min2020}: eğitim ve geliştirme bölümlerinden oluşan @@AMBIG_TOTAL@@ soru kullanılmıştır. Bir soru, en az bir anotatör tarafından birden çok yoruma sahip (\texttt{multipleQAs}) olarak işaretlenmişse \emph{muğlak}, aksi hâlde \emph{net} etiketlenmiştir. Muğlak sorular için ayrıştırılmış soru--yanıt çiftleri ayrıca saklanmıştır.
+
+\textbf{ClariQ} \cite{aliannejadi2020}: eğitim ve geliştirme bölümlerindeki 237 konu kullanılmıştır (187 + 50). \texttt{clarification\_need}=1 olan 29 konu \emph{net}, 2--4 arasındaki 208 konu \emph{muğlak} sayılmıştır. ClariQ'nun belirgin sınıf dengesizliği ve küçüklüğü nedeniyle tek başına bir dedektör eğitimi için yetersiz olduğu görülmüş, AmbigQA ile birleştirilmiştir.
+
+\subsection{Etiketleme, Bölme ve Sızıntı Önleme}
+Aynı soru ya da konuya ait tüm örnekler tek bir \emph{grup} oluşturur. Veri, gruplar bazında ve sınıf dengeli olarak (her sınıf kendi içinde) \%80 eğitim, \%10 doğrulama, \%10 test biçiminde bölünmüştür (rastgele tohum 42). Bu sayede aynı sorunun farklı örnekleri farklı bölümlere düşerek test başarımını şişirmez. Önceki bir çalışma denemesinde kullanılan metin bazlı rastgele bölme bu riski taşıdığından bu çalışmada tercih edilmemiştir.
+
+\subsection{Netleşmiş Bağlam Artırımı}
+Dedektör yalnızca başlangıç sorularıyla eğitilirse, netleştirme yanıtı eklenmiş bağlamı nasıl değerlendireceği belirsiz kalır. Bu nedenle muğlak grupların yaklaşık yarısı için ``başlangıç sorusu + netleştirme sorusu + kullanıcı yanıtı'' biçiminde ikinci bir örnek, \emph{net} etiketiyle eklenmiştir (ClariQ'da gerçek kullanıcı yanıtı, AmbigQA'da seçilen yorumun ayrıştırılmış sorusu). Bu örnekler sentetiktir; olası bir kısayol öğrenme riski (``geçmiş var $\Rightarrow$ net'') Bölüm 5'te tartışılmıştır ve sonuçlar başlangıç soruları ile netleşmiş bağlamlar için ayrı raporlanmıştır.
+
+\subsection{Girdi Biçimleri}
+Dedektör girdisi \texttt{[CLS] soru [SEP] geçmiş [SEP]} biçimindedir; geçmiş ``Q: \dots\ A: \dots'' çiftlerinden oluşur ve ilk turda boştur. Soru üreticinin girdisi \texttt{clarify: context: soru}, hedefi netleştirme sorusudur. ClariQ'da hedef, insan yazımı soruların büyük harfle başlatılıp soru işaretiyle bitirilmiş hâlidir. AmbigQA'da hedef, ayrıştırılmış soruların birleştirilmesiyle üretilir: \texttt{Do you mean "A" or "B"?} (üç ve fazla yorum varsa ilk üçü). ClariQ'da konu başına en fazla 8 soru örneği alınmıştır.
+
+@@TABLE_DATASET@@
+
+\section{Aşama 1: Belirsizlik Dedektörü}
+Dedektör, \texttt{microsoft/deberta-v3-small} modelinin üzerine iki sınıflı bir sınıflandırma başlığı eklenerek (0: net, 1: muğlak) ince ayarlanmıştır. Sınıf dağılımı dengesiz olduğundan kayıp fonksiyonu, sınıf frekanslarıyla ters orantılı ağırlıklı çapraz entropi olarak tanımlanmıştır: $\mathcal{L} = -\sum_i w_{y_i}\log p_\theta(y_i\mid x_i)$, $w_c = N / (2 N_c)$. Optimizasyonda AdamW \cite{loshchilov2019} kullanılmış, doğrulama F1 değerine göre en iyi kontrol noktası seçilmiştir. Hugging Face Trainer \cite{wolf2020} her 200 adımda ağırlıkları kaydeder; bağlantı kesilirse eğitim son kontrol noktasından devam eder.
+
+\textbf{Karar eşiği.} Varsayılan 0,5 eşiği yerine, doğrulama kümesinde \emph{muğlak sınıf duyarlılığı en az \%85} olacak şekilde eşik $\tau\in[0{,}02;0{,}98]$ aralığında taranmış ve bu koşulu sağlayanlar arasında kesinliği (precision) en yüksek olan seçilmiştir. Koşul hiçbir eşikte sağlanamazsa en yüksek duyarlılık veren eşik alınır. Bu tasarım, muğlak soruyu kaçırıp yanıtlamanın (halüsinasyon riski) gereksiz soru sormaktan daha maliyetli olduğu varsayımına dayanır.
+
+\section{Aşama 2: Netleştirme Sorusu Üretici}
+FLAN-T5-base, metinden metne biçimde ve LoRA ile ince ayarlanmıştır. LoRA ayarları: rank $r=@@LORA_R@@$, ölçek $\alpha=@@LORA_ALPHA@@$, bırakma (dropout) @@LORA_DROP@@, hedef matrisler \texttt{q, k, v, o}. Eğitim sonunda adaptör ana modele birleştirilir. FLAN-T5'in yarı duyarlıklı (fp16) eğitimde sayısal kararsızlık gösterebilmesi nedeniyle eğitim tam duyarlıkta yapılmıştır. Çıkarımda ışın araması (beam search) kullanılır; ikinci turda önceki soruya kelime düzeyinde Jaccard benzerliği 0,7'den küçük olan ilk aday seçilerek tekrar önlenir.
+
+\begin{table}[H]
+\centering\small
+\caption{Eğitim hiperparametreleri.}\label{tab:hp}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parametre & Dedektör & Soru üretici \\
+\midrule
+Taban model & @@DET_MODEL@@ & @@GEN_MODEL@@ \\
+Dönem sayısı & @@DET_EPOCHS@@ & @@GEN_EPOCHS@@ \\
+Yığın boyutu & @@DET_BS@@ & @@GEN_BS@@ \\
+Öğrenme hızı & @@DET_LR@@ & @@GEN_LR@@ \\
+Azami girdi / hedef uzunluğu & @@DET_ML@@ & @@GEN_ML@@ \\
+Kontrol noktası aralığı (adım) & @@DET_SAVE@@ & @@GEN_SAVE@@ \\
+Eğitim ortamı & \multicolumn{2}{c}{Apple Silikon (MPS) ya da Colab T4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Aşama 3: Nihai Yanıt Sentezi}
+Bağlam tamamlandığında SmolLM2-1.7B-Instruct modeli, başlangıç sorusu ve kullanıcının netleştirme yanıtlarını içeren bir istemle (prompt) yanıt üretir. Sistem istemi, yalnızca yüksek güvenle bilinen olgulara dayanmayı, isim, tarih ve sayı uydurmamayı ve emin olunmadığında ``I am not sure about this.'' demeyi talimatlar; yanıt 120 kelimeyle sınırlandırılmıştır. Üretimde belirleyici (greedy ya da düşük sıcaklık) kod çözme kullanılır. Bu istem, halüsinasyonu tamamen engellemez; yalnızca kendinden emin yanlış yanıt olasılığını azaltmayı amaçlar.
+
+\section{Oturum Yöneticisi ve Sert Kesme}
+Oturum yöneticisi başlangıç sorusunu, sorulan netleştirme sorularını ve kullanıcı yanıtlarını, tur sayacını ve son dedektör skorunu tutar. Kullanıcı netleştirme sorusuna da muğlak yanıt verirse sonsuz döngüye girilmesini önlemek için en fazla \textbf{iki} netleştirme turu yapılır. İkinci turdan sonra bağlam hâlâ muğlaksa sistem, soru üreticinin ışın aramasından ürettiği en olası iki farklı soruyu iki senaryo olarak kullanır ve sentezleyiciden her iki yorum için ayrı ayrı yanıt vermesini ister (``Scenario 1 / Scenario 2''). Akış Şekil~\ref{fig:flow}'de özetlenmiştir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,
+  st/.style={draw,rounded corners,align=center,minimum width=2.6cm,minimum height=0.9cm,font=\footnotesize}]
+\node[st] (a) at (0,0) {Yeni soru};
+\node[st] (b) at (3.6,0) {Dedektör\\skoru};
+\node[st,fill=orange!12] (c) at (7.6,0) {Netleştirme sorusu\\sor (tur $<$ 2)};
+\node[st,fill=green!10] (d) at (3.6,-2.2) {Yanıtla};
+\node[st,fill=red!8] (e) at (7.6,-2.2) {Tur $=2$: iki\\senaryolu yanıt};
+\draw[->] (a)--(b);
+\draw[->] (b)--node[above,font=\scriptsize]{muğlak}(c);
+\draw[->] (b)--node[left,font=\scriptsize]{net}(d);
+\draw[->] (c.north) to[bend right=40] node[above,font=\scriptsize]{kullanıcı yanıtı} (b.north);
+\draw[->] (b.south east)--node[below,font=\scriptsize,sloped]{muğlak, tur $=2$}(e.north west);
+\end{tikzpicture}
+\caption{Diyalog durum akışı ve iki turluk sert kesme.}\label{fig:flow}
+\end{figure}
+
+\section{Açıklanabilirlik}
+Dedektörün son katman dikkat ağırlıkları, \texttt{[CLS]} belirtecinin satırı alınarak tüm dikkat kafaları üzerinden ortalanır; yalnızca sorunun kendi belirteçleri seçilir, alt kelime parçaları kelimeye birleştirilir ve en büyük değere göre 0--1 aralığına ölçeklenir. Streamlit arayüzünde her kelime, ağırlığıyla orantılı bir arka plan tonuyla gösterilir. Bölüm 2.7'de belirtilen sınırlılık nedeniyle bu gösterge nedensel kanıt değildir.
+
+\section{Dışa Aktarma ve Çıkarım Optimizasyonu}
+Eğitilen dedektör ve birleştirilmiş soru üretici, Optimum aracılığıyla ONNX biçimine aktarılır ve INT8 dinamik nicemleme uygulanır (Apple Silikon için ARM64, diğerlerinde AVX2 yapılandırması). ONNX modelleri yoksa sistem otomatik olarak PyTorch modellerine geri döner. Nicemlemenin doğruluğa etkisini ölçmek için dedektör ve üretici ONNX-INT8 hâlleriyle de aynı test kümesinde değerlendirilebilir; gecikme ölçümü için ayrı bir betik (\texttt{benchmark.py}) bulunmaktadır.
+
+\section{Yazılım Mimarisi}
+Sistem Python 3.10+ ile PyTorch ve Hugging Face (Transformers, Datasets, PEFT, Accelerate) kütüphaneleri üzerinde geliştirilmiştir. Servis katmanı FastAPI ile \texttt{/detect}, \texttt{/clarify}, \texttt{/generate} uç noktalarını (ve tam diyalog için \texttt{/chat}, açıklama için \texttt{/explain}) sunar; \texttt{/generate} uç noktası varsayılan olarak girdi muğlaksa yanıt üretmeyi reddeder. Kullanıcı arayüzü Streamlit ile yazılmış olup diyalog ekranı, belirsizlik skoru göstergesi ve dikkat haritasını içerir. CPU tabanlı bir Docker imajı ve \texttt{docker-compose} yapılandırması sağlanmıştır; eğitilmiş modeller imaja gömülmez, birim (volume) olarak bağlanır. Modeller yoksa sistem, arayüzde açıkça uyarı vererek sezgisel sahte bileşenlerle (mock) çalışır; bu mod yalnızca arayüzü göstermek ve test için kullanılmıştır.
+
+\section{Deney Düzeni ve Değerlendirme Protokolü}
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Dedektör:} test kümesinde karışıklık matrisi, kesinlik, duyarlılık, F1 ve yanlış pozitif oranı; sonuçlar ayrıca (i) yalnızca başlangıç soruları, (ii) netleşmiş bağlamlar ve (iii) veri kaynağı bazında raporlanır. Karar eşiği doğrulama kümesinde belirlenmiş, test kümesi yalnızca nihai değerlendirmede kullanılmıştır.
+\item \textbf{Soru üretici:} test kümesindeki her benzersiz başlangıç sorusu için ışın genişliği 4 ile bir soru üretilir; BLEU-4, ROUGE-L ve BERTScore aynı soruya ait tüm referanslara karşı hesaplanır.
+\item \textbf{Gecikme:} dedektör ve soru üretici için bir netleştirme turunun medyan süresi; PRD hedefi 1 saniyenin altıdır. Sentezleyici süresi ayrıdır.
+\item \textbf{Ablasyon (isteğe bağlı):} AmbigQA test bölümünde, yorumlardan birini niyet edilen anlam kabul eden bir simüle kullanıcıyla ``standart LLM tek başına'' ile ``SocraticQA hattı'' karşılaştırılır; ölçüt, niyet edilen yorumun altın yanıtlarından birinin üretilen metinde geçmesidir. Bu ölçüt kabadır ve gerçek halüsinasyon oranını ölçmez.
+\end{itemize}
+
+\section{Önceki Çalışma (Başlangıç Noktası)}
+Proje, aynı öğrenci tarafından daha önce geliştirilen bir ilk sürümün üzerine kurulmuştur. İlk sürümde dedektör \texttt{distilroberta-base} ile eğitilmiş ve test kümesinde doğruluk 0,697, muğlak sınıf için kesinlik 0,715, duyarlılık 0,782, F1 0,747 elde edilmiştir; bölme metin bazlı rastgele yapıldığından bu değerler bu çalışmadaki grup bazlı bölmeyle doğrudan karşılaştırılamaz ve yalnızca bir başlangıç noktası olarak verilmiştir. İlk sürümdeki FLAN-T5 LoRA adaptörü yalnızca ClariQ ile eğitilmiş olup doğrulama ROUGE-L değeri 0,363'tür.
+
+% ================================================================== 4
+\chapter{BULGULAR}
+@@BULGULAR@@
+
+% ================================================================== 5
+\chapter{TARTIŞMA}
+@@TARTISMA@@
+
+\section{Sınırlılıklar ve Geçerlilik Tehditleri}
+\begin{itemize}[leftmargin=1.2cm]
+\item \textbf{Etiket gürültüsü ve alan farkı:} AmbigQA'daki ``muğlak'' etiketi anotatör uyuşmasına dayanır ve Natural Questions tarzı olgusal sorulardan gelir; ClariQ ise arama sorgusu tarzındadır. Bu iki alanın birleşimi, her ikisine de tam uyum sağlamayabilir.
+\item \textbf{Netleşmiş bağlam artırımı sentetiktir:} Dedektör ``geçmiş var $\Rightarrow$ net'' kısayolunu öğrenmiş olabilir. Gerçek kullanıcıların kısmi ya da yetersiz netleştirme yanıtlarıyla ayrıca doğrulanmalıdır.
+\item \textbf{Soru üretici ikinci tur için eğitilmemiştir:} Eğitim yalnızca ilk turdaki başlangıç sorularına yönelik olduğundan, ikinci tur soruları çeşitlilik seçimiyle sağlanmaktadır.
+\item \textbf{Değerlendirme ölçütleri:} BLEU ve ROUGE, netleştirme sorusu gibi çoklu geçerli çıktısı olan görevlerde başarıyı olduğundan düşük gösterebilir. İnsan değerlendirmesi yapılmamıştır.
+\item \textbf{Sentezleyici sınırı:} Sistem muğlaklığı yakalasa bile 1,7 milyar parametreli sentezleyici netleşmiş soruda yanlış bilgi üretebilir; bu nedenle ``sıfır halüsinasyon'' iddiası ölçülmemiş ve doğrulanamaz bir hedeftir. Yöntem halüsinasyonu \emph{eksik bağlam kaynaklı} bir nedenden azaltır, diğer nedenleri ortadan kaldırmaz.
+\item \textbf{Dil:} Modeller İngilizcedir; Türkçe girdiler için çok dilli taban modeller gerekir.
+\item \textbf{Dikkat haritası:} Bölüm 2.7'de belirtildiği gibi kesin bir açıklama değildir.
+\end{itemize}
+
+% ================================================================== 6
+\chapter{SONUÇ VE ÖNERİLER}
+@@SONUC@@
+
+\section{Gelecek Çalışmalar}
+\begin{itemize}[leftmargin=1.2cm]
+\item Soru üreticinin ikinci tur için gerçek ya da simüle diyaloglarla eğitilmesi ve netleştirme sorularının insan değerlendirmesi.
+\item Çok dilli (örn. Türkçe) taban modellerle sistemin genişletilmesi ve Türkçe netleştirme verisi toplanması.
+\item Sentezleyiciyi geri getirim (retrieval) ile desteklemek ve yanıtın dayanaklılığını ayrıca ölçmek.
+\item Dedektör skorunun kalibrasyonu (örn. sıcaklık ölçekleme) ve eşiğin kullanım bağlamına göre ayarlanması.
+\item Dikkat tabanlı açıklamanın, tümleşik gradyan gibi daha güçlü yöntemlerle karşılaştırılması.
+\end{itemize}
+
+% ================================================================== KAYNAKLAR
+\begin{thebibliography}{99}\addcontentsline{toc}{chapter}{KAYNAKLAR}
+\bibitem{min2020} Min, S., Michael, J., Hajishirzi, H., Zettlemoyer, L. (2020). AmbigQA: Answering Ambiguous Open-domain Questions. \textit{Proceedings of EMNLP 2020}, 5783--5797.
+\bibitem{aliannejadi2020} Aliannejadi, M., Kiseleva, J., Chuklin, A., Dalton, J., Burtsev, M. (2020). ConvAI3: Generating Clarifying Questions for Open-Domain Dialogue Systems (ClariQ). \textit{arXiv:2009.11352}.
+\bibitem{aliannejadi2019} Aliannejadi, M., Zamani, H., Crestani, F., Croft, W. B. (2019). Asking Clarifying Questions in Open-Domain Information-Seeking Conversations. \textit{Proceedings of SIGIR 2019}.
+\bibitem{rao2018} Rao, S., Daumé III, H. (2018). Learning to Ask Good Questions: Ranking Clarification Questions using Neural Expected Value of Perfect Information. \textit{Proceedings of ACL 2018}.
+\bibitem{zamani2020} Zamani, H., Dumais, S., Craswell, N., Bennett, P., Lueck, G. (2020). Generating Clarifying Questions for Information Retrieval. \textit{Proceedings of The Web Conference (WWW) 2020}.
+\bibitem{xu2019} Xu, J., Wang, Y., Tang, D., Duan, N., Yang, P., Zeng, Q., Zhou, M., Sun, X. (2019). Asking Clarification Questions in Knowledge-Based Question Answering. \textit{Proceedings of EMNLP-IJCNLP 2019}.
+\bibitem{kwiatkowski2019} Kwiatkowski, T. et al. (2019). Natural Questions: A Benchmark for Question Answering Research. \textit{Transactions of the ACL}, 7, 452--466.
+\bibitem{vaswani2017} Vaswani, A. et al. (2017). Attention Is All You Need. \textit{Advances in Neural Information Processing Systems 30}.
+\bibitem{he2021deberta} He, P., Liu, X., Gao, J., Chen, W. (2021). DeBERTa: Decoding-enhanced BERT with Disentangled Attention. \textit{ICLR 2021}.
+\bibitem{he2021debertav3} He, P., Gao, J., Chen, W. (2021). DeBERTaV3: Improving DeBERTa using ELECTRA-Style Pre-Training with Gradient-Disentangled Embedding Sharing. \textit{arXiv:2111.09543}.
+\bibitem{raffel2020} Raffel, C. et al. (2020). Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. \textit{Journal of Machine Learning Research}, 21(140), 1--67.
+\bibitem{chung2022} Chung, H. W. et al. (2022). Scaling Instruction-Finetuned Language Models. \textit{arXiv:2210.11416}.
+\bibitem{hu2022} Hu, E. J. et al. (2022). LoRA: Low-Rank Adaptation of Large Language Models. \textit{ICLR 2022}.
+\bibitem{allal2025} Allal, L. B. et al. (2025). SmolLM2: When Smol Goes Big --- Data-Centric Training of a Small Language Model. \textit{arXiv:2502.02737}.
+\bibitem{ji2023} Ji, Z. et al. (2023). Survey of Hallucination in Natural Language Generation. \textit{ACM Computing Surveys}, 55(12), 1--38.
+\bibitem{jacob2018} Jacob, B. et al. (2018). Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference. \textit{CVPR 2018}.
+\bibitem{gerganov2023} Gerganov, G. ve katkıda bulunanlar (2023). llama.cpp: LLM inference in C/C++. Yazılım, \texttt{https://github.com/ggml-org/llama.cpp}.
+\bibitem{papineni2002} Papineni, K., Roukos, S., Ward, T., Zhu, W.-J. (2002). BLEU: a Method for Automatic Evaluation of Machine Translation. \textit{Proceedings of ACL 2002}.
+\bibitem{lin2004} Lin, C.-Y. (2004). ROUGE: A Package for Automatic Evaluation of Summaries. \textit{Text Summarization Branches Out}.
+\bibitem{zhang2020} Zhang, T., Kishore, V., Wu, F., Weinberger, K. Q., Artzi, Y. (2020). BERTScore: Evaluating Text Generation with BERT. \textit{ICLR 2020}.
+\bibitem{jain2019} Jain, S., Wallace, B. C. (2019). Attention is not Explanation. \textit{Proceedings of NAACL-HLT 2019}.
+\bibitem{wiegreffe2019} Wiegreffe, S., Pinter, Y. (2019). Attention is not not Explanation. \textit{Proceedings of EMNLP-IJCNLP 2019}.
+\bibitem{loshchilov2019} Loshchilov, I., Hutter, F. (2019). Decoupled Weight Decay Regularization. \textit{ICLR 2019}.
+\bibitem{wolf2020} Wolf, T. et al. (2020). Transformers: State-of-the-Art Natural Language Processing. \textit{Proceedings of EMNLP 2020: System Demonstrations}.
+\end{thebibliography}
+
+% ================================================================== EKLER
+\appendix
+\chapter{SERVİS ARAYÜZÜ VE KULLANIM}
+\section{REST Uç Noktaları}
+\begin{longtable}{@{}p{2.8cm}p{3.2cm}p{7.8cm}@{}}
+\toprule
+Uç nokta & Girdi & Çıktı \\
+\midrule
+\texttt{POST /detect} & soru, geçmiş & belirsizlik olasılığı, karar, eşik \\
+\texttt{POST /clarify} & soru, geçmiş, $n$ & $n$ adet netleştirme sorusu \\
+\texttt{POST /generate} & soru, geçmiş, \texttt{guard} & yanıt ya da (muğlaksa) ret gerekçesi \\
+\texttt{POST /chat} & mesaj, oturum kimliği & tam diyalog adımı (soru sor / yanıtla) \\
+\texttt{POST /explain} & soru, geçmiş & kelime bazlı dikkat ağırlıkları \\
+\texttt{GET /health} & --- & yüklü arka uçlar, eşik, azami tur \\
+\bottomrule
+\end{longtable}
+
+\section{Örnek İstek}
+\begin{lstlisting}
+curl -s localhost:8000/chat -H 'content-type: application/json' \
+     -d '{"message":"How fast is a jaguar?"}'
+\end{lstlisting}
+
+\chapter{DEPO YAPISI VE TEKRARLANABİLİRLİK}
+\section{Dizin Yapısı}
+\begin{lstlisting}
+configs/default.yaml      tum hiperparametreler
+socraticqa/               data_prep, train_*, evaluate_*, inference,
+                          pipeline, attention, api, export_onnx,
+                          benchmark, ablation, make_report
+app.py                    Streamlit arayuzu
+scripts/                  kurulum ve uctan uca egitim betikleri
+notebooks/                Google Colab not defteri
+tests/                    birim ve uctan uca testler (mock modda)
+data/raw/                 ClariQ ve AmbigQA ham verisi
+docs/                     rapor kaynagi
+\end{lstlisting}
+
+\section{Deneyleri Yeniden Üretme}
+\begin{lstlisting}
+bash scripts/setup_mac.sh              # bagimliliklar + testler
+bash scripts/train_all_mac.sh          # veri -> egitim -> degerlendirme
+bash scripts/ablation_mac.sh 40        # istege bagli ablasyon
+python -m socraticqa.make_report       # sonuc tablolari
+\end{lstlisting}
+
+\chapter*{KAYNAK KODLAR}
+\addcontentsline{toc}{chapter}{KAYNAK KODLAR}
+\noindent Bu çalışmada yazılan tüm kaynak kodlar, betikler, yapılandırma dosyaları ve not defteri aşağıdaki GitHub deposunda paylaşılmıştır:\\[10pt]
+\begin{center}\Large @@GITHUB@@\end{center}
+\end{document}

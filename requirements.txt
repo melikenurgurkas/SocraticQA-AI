@@ -1,0 +1,33 @@
+# Çekirdek bağımlılıklar. Mevcut venv ile uyumludur (transformers 5.x, peft 0.21, datasets 5.x);
+# kod transformers 4.57 ve 5.20 ile denenmiştir.
+torch
+torchvision
+torchaudio
+transformers>=4.46
+datasets
+accelerate
+peft>=0.11
+evaluate
+scikit-learn
+pandas
+numpy
+tqdm
+sentencepiece
+protobuf
+pyyaml
+huggingface_hub
+matplotlib
+sacrebleu
+rouge-score
+bert-score
+# Servis + arayüz
+fastapi
+uvicorn[standard]
+pydantic>=2
+streamlit
+requests
+# Yanıt sentezleyici (CPU, GGUF). Kurulamazsa sistem MOCK'a düşer ya da config'te synth.backend: transformers seçilebilir.
+llama-cpp-python
+# Test
+pytest
+httpx

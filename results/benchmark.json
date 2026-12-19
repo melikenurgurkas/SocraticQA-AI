@@ -1,0 +1,15 @@
+{
+  "backends": {
+    "warnings": [
+      "sentezleyici: auto y\u00fcklenemedi (ModuleNotFoundError: No module named 'llama_cpp'); MOCK kullan\u0131l\u0131yor"
+    ],
+    "detector": "torch",
+    "generator": "torch",
+    "synth": "mock",
+    "machine": "arm64"
+  },
+  "detector_ms_median": 23.932209000122384,
+  "generator_ms_median": 1593.5668330002954,
+  "clarify_round_ms_median": 1617.4990420004178,
+  "target_under_1s_met": false
+}

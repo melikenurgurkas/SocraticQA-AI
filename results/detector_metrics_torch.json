@@ -1,0 +1,66 @@
+{
+  "model_dir": "/Users/melikegurkas/Desktop/SocraticQA-AI/models/detector/hf",
+  "backend": "torch",
+  "threshold": 0.38,
+  "overall": {
+    "n": 1524,
+    "tp": 549,
+    "fp": 418,
+    "fn": 64,
+    "tn": 493,
+    "accuracy": 0.6837270341207349,
+    "precision": 0.5677352637021716,
+    "recall": 0.8955954323001631,
+    "f1": 0.6949367088607594,
+    "false_positive_rate": 0.4588364434687157
+  },
+  "initial_queries": {
+    "n": 1228,
+    "tp": 549,
+    "fp": 418,
+    "fn": 64,
+    "tn": 197,
+    "accuracy": 0.6074918566775245,
+    "precision": 0.5677352637021716,
+    "recall": 0.8955954323001631,
+    "f1": 0.6949367088607594,
+    "false_positive_rate": 0.6796747967479675
+  },
+  "resolved_contexts": {
+    "n": 296,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0,
+    "tn": 296,
+    "accuracy": 1.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.0
+  },
+  "source_ambigqa": {
+    "n": 1488,
+    "tp": 526,
+    "fp": 414,
+    "fn": 64,
+    "tn": 484,
+    "accuracy": 0.678763440860215,
+    "precision": 0.5595744680851064,
+    "recall": 0.8915254237288136,
+    "f1": 0.6875816993464052,
+    "false_positive_rate": 0.4610244988864143
+  },
+  "source_clariq": {
+    "n": 36,
+    "tp": 23,
+    "fp": 4,
+    "fn": 0,
+    "tn": 9,
+    "accuracy": 0.8888888888888888,
+    "precision": 0.8518518518518519,
+    "recall": 1.0,
+    "f1": 0.92,
+    "false_positive_rate": 0.3076923076923077
+  },
+  "recall_target_met": true
+}

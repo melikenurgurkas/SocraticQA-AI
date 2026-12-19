@@ -1,0 +1,16 @@
+# Yalnızca çıkarım/servis (Docker imajı için; eğitim bağımlılıkları yok)
+transformers>=4.46
+sentencepiece
+protobuf
+numpy
+pyyaml
+huggingface_hub
+onnx
+onnxruntime
+optimum[onnxruntime]>=1.20
+fastapi
+uvicorn[standard]
+pydantic>=2
+streamlit
+requests
+llama-cpp-python
