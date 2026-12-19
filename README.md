@@ -18,15 +18,13 @@ kullanıcı sorusu ─► [1] DeBERTa-v3-small ─ net ────────�
 | Parça | Durum |
 |---|---|
 | Veri hattı (ClariQ + AmbigQA, 80/10/10 grup bazlı bölme) | Hazır ve **gerçek AmbigQA ile çalıştırıldı**: 12.275 grup, dedektör eğitim kümesi 12.327 örnek (7.424 net / 4.903 muğlak), ablasyon test kümesi 1.201 soru |
-| DeBERTa eğitimi, eşik ayarı (recall ≥ %85), Confusion Matrix / kayıp grafiği | Yazıldı; küçük sahte modelle uçtan uca çalıştırıldı |
-| FLAN-T5 + LoRA eğitimi, BLEU-4 / ROUGE-L / BERTScore | Yazıldı; küçük sahte modelle uçtan uca çalıştırıldı |
-| ONNX + INT8 dönüşümü, gecikme ölçümü | Yazıldı; küçük sahte modelle çalıştırıldı (yalnızca transformers 4.x) |
+| DeBERTa-v3-small eğitimi, eşik ayarı (recall ≥ %85) | **Eğitildi ve test edildi** (Apple MPS): test kümesinde muğlak sınıf recall 0,896, precision 0,568, F1 0,695, eşik 0,38 |
+| FLAN-T5-base + LoRA eğitimi | **Eğitildi** (5 epoch). İlk 300 test sorusunda BLEU-4 43,6, ROUGE-L 68,6, BERTScore-F1 91,7. Bu skorlar kısmen `Do you mean ... or ...?` kalıbını kopyalamaktan gelir (bkz. rapor) |
+| Gecikme | Netleştirme turu medyan 1617 ms (dedektör 24 ms, üretici 1594 ms); PRD'deki <1 sn hedefi **karşılanmadı** |
 | FastAPI (`/detect` `/clarify` `/generate` + `/chat`), Streamlit arayüzü, Docker | Yazıldı; mock modda test edildi (11 test geçiyor) |
-| Ablasyon deneyi, rapor şablonu | Yazıldı; mock bileşenlerle denendi |
-| **Yeni DeBERTa dedektörü ve yeni FLAN-T5 modeli (gerçek metrikler)** | **Henüz eğitilmedi.** Aşağıdaki Colab adımını çalıştırmanız gerekir |
+| SmolLM2 sentezleyici, ONNX/INT8 dönüşümü, ablasyon deneyi | Kod yazıldı ama **çalıştırılmadı / ölçülmedi**; rapordaki "halüsinasyon azaldı" iddiası kanıtlanmış değildir |
 
-Kod, sahte (rastgele ağırlıklı, küçük) modellerle hem transformers 4.57 hem 5.20.2 altında denendi; gerçek DeBERTa/FLAN-T5 ağırlıkları Hugging Face'e erişim olmadığı için burada indirilemedi ve eğitilemedi.
-`results/` boş geldi, rapordaki hiçbir sayı uydurulmadı. Sayılar eğitim bitince `make_report` ile gerçek ölçümlerden dolar.
+Ölçümler `results/` klasöründe, rapor `docs/Rapor.pdf` dosyasındadır. Veri hazırlama gerçek AmbigQA + ClariQ ile yapılmıştır.
 
 ## Mevcut çalışmanla ilişkisi
 
@@ -36,7 +34,7 @@ Bu klasörde zaten vardı ve **hiçbirine dokunulmadı**: `src/` (v1: `detection
 |---|---|---|
 | Dedektör taban modeli | `distilroberta-base` (klasör adı `deberta-detector` yanıltıcı) | PRD'deki `microsoft/deberta-v3-small` |
 | Dedektör sonucu | Test doğruluğu 0.697; muğlak sınıf P 0.715 / **R 0.782** (PRD hedefi ≥ 0.85'in altında) | Sınıf ağırlıklı kayıp + recall ≥ %85 için eşik ayarı |
-| Dedektör ağırlıkları | `best_model/` içinde `model.safetensors` **yok** (yalnızca config/tokenizer), yüklenemez | Yeniden eğitilecek |
+| Dedektör ağırlıkları | `best_model/` içinde `model.safetensors` **yok** (yalnızca config/tokenizer), yüklenemez | Yeniden eğitildi (`models/detector/hf`, depoya yüklenmedi) |
 | Soru üretici | FLAN-T5 + LoRA (yalnızca ClariQ, q/v), ROUGE-L 0.363 | AmbigQA + ClariQ, q/k/v/o, BLEU/ROUGE/BERTScore |
 | Veri bölme | Metin bazlı rastgele bölme | Soru/konu grubu bazlı, sınıf dengeli (sızıntı yok) |
 | AmbigQA | `data/raw/train_light.json`, `dev_light.json` | Aynı dosyalar `data/raw/ambigqa/` içine kopyalandı |
